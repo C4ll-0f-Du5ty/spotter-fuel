@@ -67,7 +67,7 @@ TEST_CITIES: list[tuple[str, str, float, float, int]] = [
     ("Denver", "CO", 39.7392, -104.9903, 715000),
     ("Kansas City", "MO", 39.0997, -94.5786, 508000),
     ("Los Angeles", "CA", 34.0522, -118.2437, 3898000),
-    ("New York", "NY", 40.7128, -74.0060, 8804000),
+    ("New York City", "NY", 40.7128, -74.0060, 8804000),
 ]
 
 

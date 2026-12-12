@@ -1,13 +1,18 @@
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 
 from fuel.services.geocode import (
     CityGazetteer,
     city_variants,
     normalize_city,
+    normalize_state,
     parse_location,
 )
+
+REAL_GAZETTEER = Path(__file__).resolve().parents[1] / "data" / "us_cities.csv"
 
 
 @pytest.fixture
@@ -58,3 +63,38 @@ def test_parse_location():
 def test_parse_location_requires_comma():
     with pytest.raises(ValueError, match="City, ST"):
         parse_location("Denver CO")
+
+
+def test_normalize_state_ignores_periods_and_spaces():
+    assert normalize_state("d.c.") == "DC"
+    assert normalize_state(" ny ") == "NY"
+
+
+@pytest.fixture(scope="module")
+def real_gazetteer():
+    return CityGazetteer(REAL_GAZETTEER)
+
+
+@pytest.mark.parametrize(
+    ("name", "state"),
+    [
+        ("Denver", "CO"),
+        ("Kansas City", "MO"),
+        ("Los Angeles", "CA"),
+        ("New York", "NY"),
+        ("New York City", "NY"),
+        ("Chicago", "IL"),
+        ("Miami", "FL"),
+        ("Seattle", "WA"),
+        ("San Diego", "CA"),
+    ],
+)
+def test_real_gazetteer_resolves_demo_cities(real_gazetteer, name, state):
+    assert real_gazetteer.resolve(name, state) is not None
+
+
+def test_new_york_alias_returns_the_official_city(real_gazetteer):
+    city = real_gazetteer.resolve("New York", "NY")
+    assert city is not None
+    assert city.name.upper() == "NEW YORK CITY"
+    assert city.state == "NY"

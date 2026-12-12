@@ -85,6 +85,13 @@ _PREFIX = {
     "W": "WEST",
 }
 
+# Everyday names that differ from the gazetteer's official entry.  Keyed by
+# (normalised city, state) so an alias can never leak into another state.
+_CITY_ALIASES: dict[tuple[str, str], str] = {
+    ("NEW YORK", "NY"): "NEW YORK CITY",
+    ("NYC", "NY"): "NEW YORK CITY",
+}
+
 
 def normalize_city(name: str) -> str:
     """Normalise a place name so ``De Forest`` == ``DeForest`` etc."""
@@ -106,7 +113,7 @@ def city_variants(name: str) -> set[str]:
 
 
 def normalize_state(state: str) -> str:
-    return (state or "").upper().strip()
+    return re.sub(r"[^A-Z]", "", (state or "").upper())
 
 
 @dataclass(frozen=True, slots=True)
@@ -148,7 +155,9 @@ class CityGazetteer:
         state = normalize_state(state)
         if state not in US_STATES:
             return None
-        for variant in city_variants(city):
+        normalised = normalize_city(city)
+        alias = _CITY_ALIASES.get((normalised, state))
+        for variant in city_variants(alias or city):
             match = self._index.get((variant, state))
             if match is not None:
                 return match

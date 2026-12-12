@@ -24,9 +24,9 @@ the test suite.
   `City, ST` in-process, so the request path has no third-party geocoder.
 - **Exact optimizer.** The DP finds the true minimum-cost plan (not a greedy
   heuristic) and supports a realistic minimum purchase per stop.
-- **Fast.** Cross-country (LA → NYC, ~2,794 mi, 34k route points) is solved in
+- **Fast.** Cross-country (Los Angeles → New York City, ~2,794 mi, 34k route points) is solved in
   roughly **170 ms of local compute**; regional routes are a few milliseconds.
-- **Battle-tested.** 52 tests, including a property-based cross-check of the
+- **Battle-tested.** 64 tests, including a property-based cross-check of the
   optimizer against an independent `O(N·C²)` solver, plus Ruff lint/format in CI.
 - **Complete deliverable.** Interactive Leaflet demo, Swagger docs, Postman
   collection, Dockerfile, docker-compose (API + Redis), and a GitHub Actions
@@ -210,7 +210,7 @@ hundreds of instances (worst absolute difference `0.000000`).
 ### Why `min_purchase_gallons = 5`?
 
 Without a floor, the pure optimum contains unrealistic micro-stops (buying
-0.4 gallons). A 5-gallon minimum removes them for a few cents: on LA → NYC the
+0.4 gallons). A 5-gallon minimum removes them for a few cents: on Los Angeles → New York City the
 pure optimum is **$699.80 / 15 stops**, while the 5-gallon policy is
 **$700.02 / 13 stops**. Pass `min_purchase_gallons=0` to get the pure optimum.
 
@@ -257,7 +257,7 @@ Measured on a laptop against the live OSRM demo server:
 | Route | Distance | Candidates | Local compute | Upstream | Total |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Denver → Kansas City | 604 mi | 28 | **~5 ms** | ~890 ms | ~1.2 s |
-| Los Angeles → New York | 2,794 mi | 176 | **~171 ms** | ~1.0 s | ~1.2 s |
+| Los Angeles → New York City | 2,794 mi | 176 | **~171 ms** | ~1.0 s | ~1.2 s |
 
 The upstream routing call dominates the first request. Repeat requests are
 served entirely from cache, and all station matching / optimisation stays local.
@@ -289,7 +289,7 @@ Copy `.env.example` to `.env` (all values have defaults):
 
 ```bash
 pip install -r requirements-dev.txt
-pytest            # 52 tests
+pytest            # 64 tests
 ruff check .      # lint
 ruff format --check .
 ```
@@ -334,7 +334,6 @@ fuel/
 data/                   Committed derived datasets
 scripts/build_gazetteer.py
 tests/                  Pytest suite
-docs/loom-script.md     Walkthrough script
 postman/                Postman collection
 ```
 

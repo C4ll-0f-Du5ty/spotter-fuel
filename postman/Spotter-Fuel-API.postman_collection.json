@@ -8,7 +8,7 @@
   "variable": [
     {
       "key": "baseUrl",
-      "value": "http://127.0.0.1:8000"
+      "value": "http://127.0.0.1:9000"
     }
   ],
   "item": [
@@ -66,11 +66,11 @@
       "response": []
     },
     {
-      "name": "Fuel Plan (LA → NYC, cross-country)",
+      "name": "Fuel Plan (Los Angeles → New York City)",
       "request": {
         "method": "GET",
         "header": [],
-        "url": "{{baseUrl}}/api/v1/fuel-plan/?start=Los%20Angeles%2C%20CA&finish=New%20York%2C%20NY"
+        "url": "{{baseUrl}}/api/v1/fuel-plan/?start=Los%20Angeles%2C%20CA&finish=New%20York%20City%2C%20NY"
       },
       "event": [
         {
@@ -110,7 +110,7 @@
       "request": {
         "method": "GET",
         "header": [],
-        "url": "{{baseUrl}}/api/v1/fuel-plan/?start=Los%20Angeles%2C%20CA&finish=New%20York%2C%20NY&min_purchase_gallons=0"
+        "url": "{{baseUrl}}/api/v1/fuel-plan/?start=Los%20Angeles%2C%20CA&finish=New%20York%20City%2C%20NY&min_purchase_gallons=0"
       },
       "response": []
     }

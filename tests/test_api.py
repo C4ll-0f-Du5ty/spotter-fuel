@@ -70,6 +70,15 @@ def test_repeated_request_hits_cache(api_client, temp_data, provider):
     assert provider["calls"] == 1  # the upstream provider was called exactly once
 
 
+def test_new_york_alias_resolves_to_the_official_city(api_client, temp_data, provider):
+    response = api_client.get(
+        "/api/v1/fuel-plan/",
+        {"start": "Denver, CO", "finish": "New York, NY"},
+    )
+    assert response.status_code == 200, response.content
+    assert response.json()["destination"]["label"] == "New York City, NY"
+
+
 def test_post_with_coordinates(api_client, temp_data, provider):
     response = api_client.post(
         "/api/v1/fuel-plan/",
