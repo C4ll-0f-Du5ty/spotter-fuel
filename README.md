@@ -345,7 +345,7 @@ postman/                Postman collection
 - Truck-stop prices: supplied assessment CSV (OPIS-derived).
 - Place coordinates: [GeoNames](https://www.geonames.org/) (CC BY 4.0).
 - Routing: [OSRM](https://project-osrm.org/) demo server / OpenRouteService.
-- Map tiles in the demo: OpenStreetMap contributors, CARTO.
+- Map tiles in the demo: Esri Dark Gray Canvas, with an OpenStreetMap fallback.
 
 The public OSRM demo server is intended for light/demo use. For production
 traffic, self-host OSRM or use OpenRouteService with your own key.

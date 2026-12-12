@@ -218,6 +218,10 @@
   .toast.visible { opacity: 1; transform: translateX(-50%) translateY(0); }
 
   .leaflet-container { background: #0b0f1a; }
+  /* Dark-mode filter applied only to the OpenStreetMap fallback basemap. */
+  #map.osm-fallback .leaflet-tile-pane {
+    filter: invert(1) hue-rotate(180deg) brightness(0.92) contrast(0.88) saturate(0.65);
+  }
   .stop-marker {
     display: grid; place-items: center;
     width: 26px; height: 26px;
@@ -304,11 +308,37 @@
 
   const map = L.map("map", { zoomControl: false, attributionControl: true }).setView([39.5, -98.35], 4);
   L.control.zoom({ position: "bottomright" }).addTo(map);
-  L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
-    attribution: "&copy; OpenStreetMap &copy; CARTO",
-    subdomains: "abcd",
-    maxZoom: 19,
-  }).addTo(map);
+
+  // Key-free basemap. CARTO's free tiles now demand an API key, so the demo
+  // uses Esri's Dark Gray Canvas instead. If those tiles are unavailable
+  // (blocked, offline, rate-limited) it falls back to OpenStreetMap with a
+  // CSS dark filter, so no API key is ever required.
+  const esriAttribution =
+    'Tiles &copy; <a href="https://www.esri.com/">Esri</a> &mdash; Esri, DeLorme, NAVTEQ';
+  const esriBase = L.tileLayer(
+    "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+    { attribution: esriAttribution, maxNativeZoom: 16, maxZoom: 19 }
+  ).addTo(map);
+  const esriLabels = L.tileLayer(
+    "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}",
+    { maxNativeZoom: 16, maxZoom: 19 }
+  ).addTo(map);
+
+  let usingFallback = false;
+  let tileErrors = 0;
+  esriBase.on("tileerror", () => {
+    if (usingFallback || ++tileErrors < 3) return;
+    usingFallback = true;
+    map.removeLayer(esriBase);
+    map.removeLayer(esriLabels);
+    document.getElementById("map").classList.add("osm-fallback");
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution:
+        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      maxNativeZoom: 19,
+      maxZoom: 20,
+    }).addTo(map);
+  });
 
   const form = document.getElementById("plan-form");
   const submit = document.getElementById("submit");
