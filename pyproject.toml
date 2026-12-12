@@ -1,0 +1,61 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "spotter-fuel"
+version = "1.0.0"
+description = "Cost-optimal fuel-stop planner API for US road trips (Django + DRF)"
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+authors = [{ name = "Spotter assessment" }]
+keywords = ["django", "drf", "routing", "optimization", "fuel"]
+dependencies = [
+    "Django==6.1.4",
+    "djangorestframework==3.18.3",
+    "drf-spectacular==0.30.0",
+    "httpx==0.29.0",
+    "numpy==2.5.5",
+    "scipy==1.18.1",
+    "python-dotenv==1.2.4",
+    "gunicorn==27.0.1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==9.2.0",
+    "pytest-django==4.14.0",
+    "respx==0.23.1",
+    "hypothesis==6.173.2",
+    "ruff==0.17.7",
+]
+
+[tool.setuptools]
+packages = ["config", "fuel", "fuel.services", "fuel.management", "fuel.management.commands"]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings"
+python_files = ["test_*.py"]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers --strict-config"
+markers = [
+    "slow: tests that exercise the full routing pipeline",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = [".venv", "data", "**/migrations"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "C4", "DJ", "RUF"]
+ignore = [
+    "DJ001", # CharField null=True is fine for optional input fields
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["config", "fuel", "tests"]
+
+[tool.ruff.format]
+quote-style = "double"

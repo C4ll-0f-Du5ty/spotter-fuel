@@ -1,0 +1,15 @@
+.git
+.venv
+venv
+__pycache__
+*.pyc
+.pytest_cache
+.ruff_cache
+.hypothesis
+.env
+db.sqlite3
+data/*.zip
+tests
+docs
+postman
+.github

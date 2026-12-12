@@ -1,0 +1,112 @@
+{
+  "info": {
+    "_postman_id": "b6f0f2e2-6a07-4d3f-9f3a-5b7c1d2e4f60",
+    "name": "Spotter Fuel API",
+    "description": "Cost-optimal fuel-stop planner. Start the server with `python manage.py runserver`, then send these requests. The base URL is a collection variable.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:8000" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/health/"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('has station index', () => pm.expect(pm.response.json().stations_indexed).to.be.above(1000));"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "Service index",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/"
+      },
+      "response": []
+    },
+    {
+      "name": "Fuel Plan (Denver → Kansas City)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/fuel-plan/?start=Denver%2C%20CO&finish=Kansas%20City%2C%20MO"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "pm.test('one routing call', () => pm.expect(body.meta.route_api_calls).to.be.oneOf([0, 1]));",
+              "pm.test('has a total cost', () => pm.expect(body.summary.total_fuel_cost_usd).to.be.a('number'));"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "Fuel Plan (LA → NYC, cross-country)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/fuel-plan/?start=Los%20Angeles%2C%20CA&finish=New%20York%2C%20NY"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "pm.test('has stops', () => pm.expect(body.summary.num_stops).to.be.above(0));"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "Fuel Plan by coordinates (POST)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"start_lat\": 39.7392,\n  \"start_lng\": -104.9903,\n  \"finish_lat\": 39.0997,\n  \"finish_lng\": -94.5786,\n  \"corridor_miles\": 5,\n  \"min_purchase_gallons\": 5\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/fuel-plan/"
+      },
+      "response": []
+    },
+    {
+      "name": "Fuel Plan (pure cost optimum, no minimum purchase)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/fuel-plan/?start=Los%20Angeles%2C%20CA&finish=New%20York%2C%20NY&min_purchase_gallons=0"
+      },
+      "response": []
+    }
+  ]
+}

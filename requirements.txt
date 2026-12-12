@@ -1,0 +1,9 @@
+# Runtime dependencies (pinned for reproducible builds).
+Django==6.1.4
+djangorestframework==3.18.3
+drf-spectacular==0.30.0
+httpx==0.29.0
+numpy==2.5.5
+scipy==1.18.1
+python-dotenv==1.2.4
+gunicorn==27.0.1
